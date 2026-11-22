@@ -13,7 +13,7 @@ Les collections sont propres à chaque tentative de compilation. Aucun état par
 
 Ces origines fournissent une information standard aux outils de construction ; elles ne déclenchent pas à elles seules une recompilation sélective Maven. Les gabarits sont des fichiers externes, pas des éléments Java : leurs contenus, ajouts et suppressions doivent encore être suivis par l’intégration de construction. Les changements d’options, du compilateur, des dépendances Java et du JDK devront aussi invalider les sorties concernées.
 
-Le nettoyage automatique des exemples Maven reste donc actif. La sélection des gabarits à recompiler, la suppression des sorties obsolètes, la persistance atomique d’un état de construction et la qualification des IDE restent à développer avant de désactiver ce nettoyage.
+Le nettoyage automatique des exemples Maven reste actif par décision D-012 : l'link:invalidation-gabarits.adoc#_étude_du_raccordement_à_maven_et_décision_d_012[étude du raccordement à Maven] montre qu'une recompilation limitée aux gabarits modifiés n'y est pas atteignable. La qualification des IDE reste distincte.
 
 == Vérification
 

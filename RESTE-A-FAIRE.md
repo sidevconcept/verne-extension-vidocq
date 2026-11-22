@@ -58,7 +58,7 @@ Ce document sert au suivi. Les contrats de référence restent dans [docs/fr](do
 - [x] Couvrir l’ajout, la modification et la suppression de gabarits ainsi que leurs dépendants dans les exemples Maven, par reconstruction complète automatique.
 - [x] Transmettre au Filer les types Java à l’origine de chaque gabarit généré, avec isolation des tentatives et des compilations.
 - [x] Calculer un plan déterministe des gabarits à recompiler, supprimer ou conserver, à partir des empreintes de contenu, du contexte et des dépendances Java.
-- [ ] Raccorder l’inventaire réel des fichiers et la collecte des empreintes au calcul ; vérifier les sorties, appliquer le plan et persister l’état après succès. Le nettoyage automatique reste actif.
+- [x] Raccorder l’inventaire réel des fichiers et la collecte des empreintes au calcul : évalué par l'étude VERNE-012, non retenu (décision D-012). Maven recompile le module entier à chaque changement ; le nettoyage automatique reste la stratégie, le calcul d'invalidation reste disponible pour un futur outil de construction.
 - [ ] Qualifier l’intégration aux IDE.
 - [ ] Rattacher les erreurs du Java généré aux identifiants et positions des gabarits.
 - [x] Diagnostics de gabarit pendant la construction : format relatif `identifiant.verne:ligne:colonne` conservé par la décision D-002 (VERNE-002) et positions qualifiées (VERNE-004) ; le chemin absolu cliquable et l'extrait de ligne sont reportés en évolution future, non planifiée.
@@ -125,4 +125,4 @@ Ce document sert au suivi. Les contrats de référence restent dans [docs/fr](do
 
 ## Prochaine priorité
 
-Poursuivre la section 3 : raccordement de l'invalidation sélective et qualification des IDE. Le rattachement des erreurs du Java généré (T-DIA-02) est reporté sur décision de l'utilisateur. Les bibliothèques de processeurs tierces restent une qualification distincte.
+Poursuivre la section 3 : qualification des IDE et étude d'un greffon IntelliJ. Le rattachement des erreurs du Java généré (T-DIA-02) est reporté sur décision de l'utilisateur. Les bibliothèques de processeurs tierces restent une qualification distincte.
