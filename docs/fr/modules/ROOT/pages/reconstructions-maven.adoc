@@ -15,7 +15,7 @@ Une seule construction peut écrire dans un même répertoire de sortie à la fo
 
 Utiliser le cycle de vie Maven (`compile`, `package`, `verify`) : l’appel direct à un objectif de compilateur ne déclenche pas `initialize`. Cette configuration appartient aux exemples consommateurs et doit être reprise par leurs utilisateurs ; le seul ajout du processeur ne surveille pas les gabarits.
 
-La compilation sélective des seuls dépendants, les constructions simultanées dans les mêmes sorties et l’intégration aux IDE restent hors de cette qualification. Cette stratégie privilégie la fraîcheur des résultats et ne revendique aucun gain de temps de construction.
+Les constructions simultanées dans les mêmes sorties et l’intégration aux IDE restent hors de cette qualification. Cette stratégie privilégie la fraîcheur des résultats et ne revendique aucun gain de temps de construction. Elle est confirmée par la décision D-012 : la compilation sélective des seuls gabarits modifiés n'est pas atteignable avec maven-compiler-plugin, qui recompile le module entier (link:invalidation-gabarits.adoc#_étude_du_raccordement_à_maven_et_décision_d_012[étude du ticket VERNE-012]).
 
 == Vérification du 19 octobre 2026
 

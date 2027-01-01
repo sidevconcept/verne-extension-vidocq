@@ -25,6 +25,18 @@ L’intégration doit inventorier réellement les entrées, collecter leurs empr
 
 Le nettoyage des exemples Maven demeure actif : cette tranche fournit le plan, sans exécuter de compilation partielle ni écrire de cache persistant. Aucun gain de vitesse n’est revendiqué.
 
+== Étude du raccordement à Maven et décision D-012
+
+L'étude du ticket VERNE-012 (22 novembre 2026, maven-compiler-plugin 3.14.1) a retiré le nettoyage d'une copie de l'exemple Maven :
+
+* une modification des seuls fichiers `.verne` ne déclenche aucune compilation (« Nothing to compile ») et l'archive conserve l'ancien rendu ;
+* une modification d'une source Java fait recompiler tout le module ; maven-compiler-plugin retire alors lui-même la source générée, la classe et l'entrée d'archive d'un gabarit supprimé ;
+* une modification Java coûte autant qu'une construction propre : 1,1 s, 1,5 s et 2,2 s pour 1, 200 et 1 000 gabarits, contre 0,9 s sans aucun changement.
+
+Une recompilation limitée aux gabarits modifiés n'est donc pas atteignable avec Maven : le plan `recompiler`, `supprimer`, `conserver` ne peut pas s'appliquer dans une invocation de javac qui recompile le module entier. Le seul gain possible, environ 1,3 s par construction sans changement à 1 000 gabarits, exigerait un greffon Maven propre à Verne pour détecter les modifications de gabarits, qu'aucun réglage standard ne surveille.
+
+Décision D-012 de l'utilisateur : conserver le nettoyage systématique décrit dans link:reconstructions-maven.adoc[le contrat des reconstructions Maven], qui reste la stratégie retenue. Le calcul ci-dessus reste disponible et vérifié pour un futur greffon ou un autre outil de construction ; aucun état persistant n'est écrit.
+
 == Vérification du 19 octobre 2026
 
 Les neuf premiers tests ont échoué en l’absence de l’API. Après implémentation, ils réussissent ; deux cas supplémentaires couvrent le renommage Unicode, la suppression du dernier gabarit et la sélection d’un seul gabarit modifié parmi 1 024. Chaque test compile et exécute un véritable client modulaire de l’API. Les cas couvrent également les dépendances absentes, le changement de contexte, les entrées mal formées, l’immuabilité et la concurrence.
