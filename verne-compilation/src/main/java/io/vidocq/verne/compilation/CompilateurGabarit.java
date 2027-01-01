@@ -244,7 +244,8 @@ final class CompilateurGabarit {
             if (partie.interpolation() || partie.genre() == Genre.SI) {
                 cout += 48 + Expression.cout(partie.expression());
             } else if (partie.genre() == Genre.POUR) {
-                cout += 48 + 16L * partie.contenu().chars()
+                // Accès élargis (wide) au-delà de 255 variables locales : une boucle en cumule plusieurs.
+                cout += 64 + 16L * partie.contenu().chars()
                         .filter(caractere -> caractere == '.').count();
             } else if (partie.bloc()) {
                 cout += 8;

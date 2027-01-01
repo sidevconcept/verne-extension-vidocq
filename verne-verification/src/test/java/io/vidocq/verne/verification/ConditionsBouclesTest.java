@@ -308,8 +308,8 @@ class ConditionsBouclesTest {
     }
 
     @Test void resteSousLaLimiteDeBytecodeAvecDesBouclesAuBudgetMaximal() throws Exception {
-        // 600 (comme ci-dessus) + 436 × 136 (boucle 64 + 8, interpolation navigante 64) + 72 (condition Boolean) = 59 968.
-        String gabarit = DECLARATION + "x" + "{c.client}".repeat(7) + "{#for a in c.articles}{a.nom}{/for}".repeat(436)
+        // 600 (comme ci-dessus) + 390 × 152 (boucle 80 + 8, interpolation navigante 64) + 72 (condition Boolean) = 59 952.
+        String gabarit = DECLARATION + "x" + "{c.client}".repeat(7) + "{#for a in c.articles}{a.nom}{/for}".repeat(390)
                 + "{#if c.livree}{/if}";
         var compilation = compiler("html", gabarit);
         assertTrue(compilation.reussie(), compilation.diagnostics());
