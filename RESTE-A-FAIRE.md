@@ -30,7 +30,7 @@ Ce document sert au suivi. Les contrats de référence restent dans [docs/fr](do
 - Les racines multiples et le refus des noms réservés de Windows (ticket VERNE-010) ajoutent 10 tests : **475 tests réussissent sur Mac**, sans échec, erreur ni test ignoré.
 - La qualification du budget de génération face aux limites de javac (ticket VERNE-011) ajoute 4 tests : **479 tests réussissent sur Mac**, sans échec, erreur ni test ignoré.
 - La correction de la pondération des boucles, qui laissait passer des méthodes refusées par javac au-delà de 255 variables locales, ajoute 2 tests : **481 tests réussissent sur Mac**, sans échec, erreur ni test ignoré.
-- Depuis le ticket VERNE-005, l'intégration continue de la forge exécute la suite complète sur Linux, Windows et macOS : 479 tests, zéro échec et zéro erreur sur chacun ; le seul test ignoré, sous Windows, exige des permissions POSIX.
+- Depuis le ticket VERNE-005, l'intégration continue de la forge exécute la suite complète sur Linux, Windows et macOS : 481 tests, zéro échec et zéro erreur sur chacun ; le seul test ignoré, sous Windows, exige des permissions POSIX.
 - Le banc indépendant dispose de mesures de performances ; elles ne qualifient pas les fonctionnalités restant à développer.
 
 ## 1. Publier la découverte automatique du processeur
