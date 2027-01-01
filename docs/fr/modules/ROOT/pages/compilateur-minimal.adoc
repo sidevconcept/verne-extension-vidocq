@@ -652,7 +652,7 @@ Ces rapports datent de la pondération initiale de VERNE-011 (48 unités par ouv
 
 === Correction de la pondération des boucles
 
-La qualification initiale retenait un pire cas de 49 053 octets, sans combiner les sauts longs avec plus de 255 emplacements de variables locales. Au-delà de ce seuil, chaque accès à une variable locale est élargi (`wide`). Avec 255 paramètres, 906 boucles vides sur une variable de boucle de type tableau coûtaient 54 008 unités, étaient acceptées, puis échouaient dans javac avec `compiler.err.limit.code`, sans diagnostic Verne. L'ouverture de `{#for}` coûte désormais 64 unités. Tailles mesurées au plus près de 60 000 unités, boucles vides dans une boucle englobante :
+La qualification initiale retenait un pire cas de 49 053 octets, sans combiner les sauts longs avec plus de 255 emplacements de variables locales. L'accès à une variable locale est élargi (`wide`) lorsque l'indice de son emplacement dépasse 255 ; les accès aux emplacements précédents gardent leur forme courte. Avec 255 paramètres, 906 boucles vides sur une variable de boucle de type tableau coûtaient 54 008 unités, étaient acceptées, puis échouaient dans javac avec `compiler.err.limit.code`, sans diagnostic Verne. L'ouverture de `{#for}` coûte désormais 64 unités. Tailles mesurées au plus près de 60 000 unités, boucles vides dans une boucle englobante :
 
 [cols="3,1,1",options="header"]
 |===
