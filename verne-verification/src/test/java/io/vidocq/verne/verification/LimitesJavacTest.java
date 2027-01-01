@@ -6,6 +6,7 @@ import java.lang.classfile.Instruction;
 import java.lang.classfile.Opcode;
 import java.lang.classfile.attribute.CodeAttribute;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -21,26 +22,52 @@ import static org.junit.jupiter.api.Assertions.*;
 class LimitesJavacTest {
     @TempDir Path repertoire;
 
-    private static final String MODELE = "package exemple; public record M(Boolean b, java.util.List<String> liste) {}";
-    private static final String VALEUR = "new exemple.M(true, java.util.List.of(\"a\"))";
+    private static final String MODELE = "package exemple; public record M(Boolean b, java.util.List<String> liste, String[][] matrice) {}";
+    private static final String VALEUR = "new exemple.M(true, java.util.List.of(\"a\"), new String[][] {{\"a\"}})";
 
-    /** 128 + 12 (paramètre) + 72 (boucle englobante) + 830 × 72 + 12 (fragment) = 59 984 unités. */
+    /** 128 + 12 (paramètre) + 88 (boucle englobante) + 679 × 88 + 12 (fragment) = 59 992 unités. */
     @Test void elargitLesSautsDeBouclesAuBudgetMaximalSousLaLimiteDeMethode() throws Exception {
-        String gabarit = "{@exemple.M m}{#for z in m.liste}" + "{#for x in m.liste}{/for}".repeat(830) + "{/for}fin";
+        String gabarit = "{@exemple.M m}{#for z in m.liste}" + "{#for x in m.liste}{/for}".repeat(679) + "{/for}fin";
         var code = rendre(gabarit, "exemple.gabarits.Bonjour.rendre(" + VALEUR + ")", "fin");
         verifierSautsLongs(code);
     }
 
-    /** 128 + 12 + 72 (condition englobante) + 26 × 31 × 72 + 12 = 58 268 unités. */
+    /** 128 + 12 + 72 (condition englobante) + 21 × 31 × 88 + 12 = 57 512 unités. */
     @Test void elargitLesSautsDeBlocsImbriquesRepetesSousLaLimiteDeMethode() throws Exception {
         var imbrique = new StringBuilder();
         for (int profondeur = 0; profondeur < 31; profondeur++) {
             imbrique.append("{#for x").append(profondeur).append(" in m.liste}");
         }
         String bloc = imbrique + "{/for}".repeat(31);
-        String gabarit = "{@exemple.M m}{#if m.b}" + bloc.repeat(26) + "{/if}fin";
+        String gabarit = "{@exemple.M m}{#if m.b}" + bloc.repeat(21) + "{/if}fin";
         var code = rendre(gabarit, "exemple.gabarits.Bonjour.rendre(" + VALEUR + ")", "fin");
         verifierSautsLongs(code);
+    }
+
+    /**
+     * 128 + 255 × 12 + 88 (boucle englobante) + 787 × 72 + 12 (fragment) = 59 952 unités. Au-delà de 255 emplacements,
+     * les accès aux variables locales sont élargis (wide) ; chaque boucle sur une variable de boucle en cumule plusieurs.
+     */
+    @Test void elargitLesAccesAuxVariablesLocalesSousLaLimiteDeMethode() throws Exception {
+        String arguments = String.join(", ", Collections.nCopies(255, VALEUR));
+        var code = rendre(bouclesApresParametresMaximaux(787), "exemple.gabarits.Bonjour.rendre(" + arguments + ")", "fin");
+        assertTrue(code.maxLocals() > 255, "Variables locales : " + code.maxLocals());
+        verifierSautsLongs(code);
+    }
+
+    /** 906 boucles dépassaient la limite de méthode de javac ; le budget doit les refuser avant génération. */
+    @Test void refuseLesBouclesAuxVariablesElargiesAvantLaLimiteDeJavac() throws Exception {
+        var compilation = BancCompilation.compiler(repertoire, Map.of("bonjour.verne", bouclesApresParametresMaximaux(906)),
+                Map.of("exemple/M.java", MODELE), true);
+        assertAll(() -> assertFalse(compilation.reussie()),
+                () -> assertTrue(compilation.diagnostics().contains("VERNE-LIM-008"), compilation.diagnostics()),
+                () -> assertFalse(compilation.diagnostics().contains("compiler.err.limit.code"), compilation.diagnostics()));
+    }
+
+    private static String bouclesApresParametresMaximaux(int boucles) {
+        var gabarit = new StringBuilder();
+        for (int index = 0; index < 255; index++) gabarit.append("{@exemple.M m").append(index).append('}');
+        return gabarit + "{#for z in m254.matrice}" + "{#for x in z}{/for}".repeat(boucles) + "{/for}fin";
     }
 
     /** 128 + 4 989 × 12 = 59 996 unités : chaque fragment distinct, séparé par un commentaire, est une constante. */
